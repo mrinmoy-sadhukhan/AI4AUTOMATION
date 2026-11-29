@@ -718,9 +718,9 @@ same cases and report missing/failed outputs rather than silently dropping them.
 
 | Stage | Cases | Initial failures | Successful model repairs | Failures after repair | Fallback uses |
 |---|---:|---:|---:|---:|---:|
-| Planner | Yet to update | Yet to update | Yet to update | Yet to update | Yet to update |
-| ST | Yet to update | Yet to update | Yet to update | Yet to update | N/A |
-| Rust | Yet to update | Yet to update | Yet to update | Yet to update | N/A |
+| Planner | 30 | 12 | 9 | 3 before fallback | 3 |
+| ST | 30 | 0 | 0 | 0 | N/A |
+| Rust | 30 | 9 | 7 | 2 | N/A |
 
 - Initial failure rate = initially failing cases / evaluated cases.
 - Repair success rate = initially failing cases that pass after regeneration /
