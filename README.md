@@ -811,11 +811,14 @@ retry settings are recorded in the preceding repair-configuration table.
 |---|---:|---:|---:|
 | Trainable adapter parameters | 40,370,176 | 80,740,352 | 80,740,352 |
 | Trainable parameters / base parameters, % | 0.5301% | 1.0602% | 1.0602% |
-| Mean initial-generation seconds/task | Yet to update | Yet to update | Yet to update |
-| Mean validation seconds/task | Yet to update | Yet to update | Yet to update |
-| Mean additional repair seconds/task | Yet to update | Yet to update | Yet to update |
-| Peak GPU memory, GB | 3-4GB | 5-6GB | 3-4GB |
-| Mean GPU utilization, % | TBD | TBD | TBD |
+| Mean initial-generation seconds/task | NA | 7.4489 | 10.492 |
+| Mean validation seconds/task | NA | 0.000157 | 0.375869 |
+| Mean additional repair seconds/task | NA | 0 | 10.4410 |
+| Peak allocated GPU memory, GB | 7.2GB | 11.96GB | 10.14GB |
+|Peak device VRAM|7.5GB|13.70GB|14.13GB|
+|PeaK GPU Utilization|70%|96%|100%|
+| Mean GPU utilization, % | 29% | 38.78% | 38.95% |
+|Stage execution time|650.2s|1082.4s|657.80s|
 
 ### Rust intermediate-output diagnostic
 
