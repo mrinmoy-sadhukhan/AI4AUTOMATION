@@ -1,0 +1,19 @@
+--- test_0029.rust.initial
++++ test_0029.rust.final
+@@ -14,6 +14,7 @@
+         let rpm_set = io.read_input_register("%IW30")?;
+         let start_button = io.read_discrete_input("%IX0.0")?;
+         let stop_button = io.read_discrete_input("%IX0.1")?;
++        let vision_sensor = io.read_input_register("%IW31")?;
+ 
+         // Update the start timer
+         let start_timer_done = self.start_timer.update(start_button, Duration::from_secs(3), dt);
+@@ -27,7 +28,7 @@
+ 
+         // Update the box counter
+         let mut ctu = CounterUp::default();
+-        ctu.update(rpm_set > 0, false, 0);
++        ctu.update(vision_sensor > 0, false, 0);
+         self.box_count = ctu.current();
+ 
+         // Write outputs

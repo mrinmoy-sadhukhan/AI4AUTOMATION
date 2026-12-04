@@ -1,0 +1,133 @@
+{
+  "throughput": {
+    "end_to_end_tasks_per_second": 0.017238,
+    "planner_st_tasks_per_second": 0.027715,
+    "rust_tasks_per_second": 0.045607,
+    "throughput_definition": "Distinct released test tasks divided by observed wall seconds; includes generation, repair, validation, load, and I/O."
+  },
+  "note": "All absent measurements are null/unknown, never estimated. Final valid_generation is a validator status, not semantic correctness.",
+  "task_count": 30,
+  "joint_final_validation_outcomes": {
+    "st_pass__rust_fail": 2,
+    "st_pass__rust_pass": 28
+  },
+  "rust_skipped_count": 0,
+  "stages": {
+    "st": {
+      "tasks": 30,
+      "final_valid_count": 30,
+      "final_invalid_or_unknown_count": 0,
+      "initial_status_known_count": 30,
+      "initial_valid_count": 30,
+      "initial_invalid_count": 0,
+      "repair_success_count": 0,
+      "repair_success_rate_percent": null,
+      "regressions_count": 0,
+      "with_attempt_trace": 30,
+      "with_initial_and_final_code": 30,
+      "mean_logged_repair_attempts": 0,
+      "mean_initial_generation_seconds": 7.44893,
+      "mean_validation_seconds": 0.000157,
+      "mean_additional_repair_seconds": 0.0,
+      "p95_tracked_attempt_seconds": 11.155894,
+      "peak_cuda_allocated_mib": 12246.0308,
+      "peak_cuda_reserved_mib": 13442.0
+    },
+    "rust": {
+      "tasks": 30,
+      "final_valid_count": 28,
+      "final_invalid_or_unknown_count": 2,
+      "initial_status_known_count": 30,
+      "initial_valid_count": 21,
+      "initial_invalid_count": 9,
+      "repair_success_count": 7,
+      "repair_success_rate_percent": 77.7778,
+      "regressions_count": 0,
+      "with_attempt_trace": 30,
+      "with_initial_and_final_code": 30,
+      "mean_logged_repair_attempts": 0.666667,
+      "mean_initial_generation_seconds": 10.492201,
+      "mean_validation_seconds": 0.375869,
+      "mean_additional_repair_seconds": 10.440986,
+      "p95_tracked_attempt_seconds": 72.213644,
+      "peak_cuda_allocated_mib": 10387.6753,
+      "peak_cuda_reserved_mib": 13884.0,
+      "validator_component_mean_seconds_per_attempt": {
+        "structure": 0.000109,
+        "address": 2.2e-05,
+        "io_contract": 0.000811,
+        "cargo_phase_when_invoked": 0.254717,
+        "cargo_process_when_invoked": 0.241509
+      },
+      "cargo_checks_invoked_all_attempts": 44
+    },
+    "planner": {
+      "tasks_with_attempt_trace": 30,
+      "initial_pass_count": 18,
+      "llm_repair_success_count": 9,
+      "deterministic_fallback_count": 3,
+      "mean_logged_repair_attempts": 0.633333,
+      "mean_total_generation_seconds": 26.142064
+    }
+  },
+  "errors_logged": 64,
+  "trace_final_status_mismatches": [],
+  "runner_wall_clock": {
+    "run_id": "91a0db4d-ba71-4165-8449-5e789cdbdf9b",
+    "started_utc": "2026-11-29T13:10:56.701+00:00",
+    "ended_utc": "2026-11-29T13:39:57.016+00:00",
+    "runner_wall_seconds": 1740.318717,
+    "mode": "inference-or-resume",
+    "resumed_st": false,
+    "resumed_rust": false,
+    "stage_runs_this_invocation": [
+      {
+        "run_id": "91a0db4d-ba71-4165-8449-5e789cdbdf9b",
+        "stage": "planner_st",
+        "start_utc": "2026-11-29T13:10:56.721+00:00",
+        "end_utc": "2026-11-29T13:28:59.168+00:00",
+        "wall_seconds": 1082.455178,
+        "exit_code": 0,
+        "gpu_measurement_scope": "device-wide (all sampled GPUs), not per-process",
+        "gpu_sample_count": 1909,
+        "gpu_peak_memory_used_mib": 14032.0,
+        "gpu_device_capacity_mib_by_index": {
+          "0": 32607.0
+        },
+        "gpu_peak_memory_used_mib_by_index": {
+          "0": 14032.0
+        },
+        "gpu_mean_utilization_percent": 38.78,
+        "gpu_peak_utilization_percent": 96.0,
+        "gpu_peak_utilization_percent_by_index": {
+          "0": 96.0
+        },
+        "note": "stage wall time includes startup/model loading; GPU values include other processes"
+      },
+      {
+        "run_id": "91a0db4d-ba71-4165-8449-5e789cdbdf9b",
+        "stage": "rust",
+        "start_utc": "2026-11-29T13:28:59.168+00:00",
+        "end_utc": "2026-11-29T13:39:56.974+00:00",
+        "wall_seconds": 657.797502,
+        "exit_code": 0,
+        "gpu_measurement_scope": "device-wide (all sampled GPUs), not per-process",
+        "gpu_sample_count": 1157,
+        "gpu_peak_memory_used_mib": 14472.0,
+        "gpu_device_capacity_mib_by_index": {
+          "0": 32607.0
+        },
+        "gpu_peak_memory_used_mib_by_index": {
+          "0": 14472.0
+        },
+        "gpu_mean_utilization_percent": 38.9455,
+        "gpu_peak_utilization_percent": 100.0,
+        "gpu_peak_utilization_percent_by_index": {
+          "0": 100.0
+        },
+        "note": "stage wall time includes startup/model loading; GPU values include other processes"
+      }
+    ],
+    "note": "No per-task timings are inferred from aggregated subprocess durations."
+  }
+}

@@ -11,6 +11,7 @@ import tempfile
 from collections.abc import Iterable
 from difflib import SequenceMatcher
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 
@@ -331,12 +332,18 @@ def cargo_check_program(
                 "passed": None,
                 "returncode": None,
                 "diagnostics": "cargo executable not found; compilation not attempted",
+                "cargo_invoked": False,
+                "cargo_process_seconds": None,
+                "workspace_preparation_seconds": None,
             }
         return {
             "available": False,
             "passed": False,
             "returncode": None,
             "diagnostics": "cargo executable not found",
+            "cargo_invoked": False,
+            "cargo_process_seconds": None,
+            "workspace_preparation_seconds": None,
         }
     required = [
         runtime_root / "Cargo.toml",
@@ -352,8 +359,12 @@ def cargo_check_program(
             "passed": False,
             "returncode": None,
             "diagnostics": "runtime files missing: " + ", ".join(missing),
+            "cargo_invoked": False,
+            "cargo_process_seconds": None,
+            "workspace_preparation_seconds": None,
         }
     try:
+        workspace_started = perf_counter()
         with tempfile.TemporaryDirectory(prefix="nl2plc_rust_check_") as temp_name:
             temp_root = Path(temp_name) / "crate"
             shutil.copytree(runtime_root, temp_root)
@@ -361,6 +372,11 @@ def cargo_check_program(
                 rust_code.rstrip() + "\n",
                 encoding="utf-8",
             )
+            # Separate time spent preparing the temporary crate from the actual
+            # cargo subprocess. The outer validator also tracks the whole Cargo
+            # validation phase (including temporary-directory cleanup).
+            workspace_preparation_seconds = round(perf_counter() - workspace_started, 6)
+            cargo_process_started = perf_counter()
             process = subprocess.run(
                 [cargo, "check", "--quiet", "--offline"],
                 cwd=temp_root,
@@ -369,12 +385,16 @@ def cargo_check_program(
                 timeout=timeout,
                 check=False,
             )
+            cargo_process_seconds = round(perf_counter() - cargo_process_started, 6)
     except subprocess.TimeoutExpired as exc:
         return {
             "available": True,
             "passed": False,
             "returncode": None,
             "diagnostics": f"cargo check timed out after {exc.timeout} seconds",
+            "cargo_invoked": True,
+            "cargo_process_seconds": round(perf_counter() - cargo_process_started, 6),
+            "workspace_preparation_seconds": workspace_preparation_seconds,
         }
     diagnostics = (process.stderr or process.stdout or "").strip()
     if len(diagnostics) > 12000:
@@ -384,6 +404,9 @@ def cargo_check_program(
         "passed": process.returncode == 0,
         "returncode": process.returncode,
         "diagnostics": diagnostics,
+        "cargo_invoked": True,
+        "cargo_process_seconds": cargo_process_seconds,
+        "workspace_preparation_seconds": workspace_preparation_seconds,
     }
 
 
@@ -395,29 +418,56 @@ def validate_rust_candidate(
     cargo_timeout: int = 120,
     allow_missing_cargo: bool = False,
 ) -> dict[str, Any]:
+    """Validate a candidate with observable, separately timed sub-checks.
+
+    Timings are host wall-clock seconds. Cargo's phase includes workspace
+    creation/copy and cleanup; compiler_check.cargo_process_seconds records
+    the nested subprocess portion only when Cargo was actually invoked.
+    A skipped check has a None timing rather than an invented zero.
+    """
+    validation_started = perf_counter()
+    timer = perf_counter()
     structure = validate_rust_structure(rust_code)
+    structure_seconds = round(perf_counter() - timer, 6)
+
+    timer = perf_counter()
     address = validate_rust_address_contract(instruction, rust_code)
+    address_seconds = round(perf_counter() - timer, 6)
+
+    timer = perf_counter()
     io_contract = validate_rust_io_contract(instruction, rust_code)
+    io_contract_seconds = round(perf_counter() - timer, 6)
+
     static_passed = bool(
         structure["passed"] and address["passed"] and io_contract["passed"]
     )
+    cargo_validation_seconds: float | None = None
     if static_passed:
+        timer = perf_counter()
         compiler = cargo_check_program(
             rust_code,
             runtime_root,
             timeout=cargo_timeout,
             allow_missing_cargo=allow_missing_cargo,
         )
+        cargo_validation_seconds = round(perf_counter() - timer, 6)
     else:
         compiler = {
             "available": shutil.which("cargo") is not None,
             "passed": False,
             "returncode": None,
             "diagnostics": "cargo check skipped because static validation failed",
+            "cargo_invoked": False,
+            "cargo_process_seconds": None,
+            "workspace_preparation_seconds": None,
         }
     compiler_ok = compiler["passed"] is True or (
         allow_missing_cargo and compiler["passed"] is None
     )
+    issues = summarize_issues(structure, address, io_contract) + (
+        [compiler["diagnostics"]] if not compiler_ok else []
+    )
+    total_seconds = round(perf_counter() - validation_started, 6)
     return {
         "passed": bool(static_passed and compiler_ok),
         "static_passed": static_passed,
@@ -425,8 +475,14 @@ def validate_rust_candidate(
         "address_check": address,
         "io_contract_check": io_contract,
         "compiler_check": compiler,
-        "issues": summarize_issues(structure, address, io_contract)
-        + ([compiler["diagnostics"]] if not compiler_ok else []),
+        "issues": issues,
+        "validation_timing_seconds": {
+            "structure": structure_seconds,
+            "address": address_seconds,
+            "io_contract": io_contract_seconds,
+            "cargo": cargo_validation_seconds,
+            "total": total_seconds,
+        },
     }
 
 

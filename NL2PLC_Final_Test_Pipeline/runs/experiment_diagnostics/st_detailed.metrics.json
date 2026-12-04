@@ -1,0 +1,43 @@
+{
+  "mode": "two_adapter",
+  "examples": 30,
+  "initial_plan_pass_rate": 0.6,
+  "final_plan_pass_rate": 1,
+  "repair_attempted_count": 12,
+  "repair_success_count": 9,
+  "plan_fallback_count": 3,
+  "repair_success_rate_when_attempted": 0.75,
+  "address_contract_pass_rate": 1,
+  "static_structure_pass_rate": 1,
+  "valid_generation_rate": 1,
+  "exact_match_rate": null,
+  "mean_sequence_similarity": null,
+  "st_first_pass_valid_count": 30,
+  "st_initial_invalid_count": 0,
+  "st_repair_success_count": 0,
+  "st_repair_success_rate_when_initially_invalid": null,
+  "st_code_changed_count": 0,
+  "observed_phase_load_seconds": {
+    "planner_model_load": 51.402307,
+    "planner_model_unload": 0.234678,
+    "st_model_load": 21.285304,
+    "st_model_unload": 0.24066
+  },
+  "gpu_memory_after_model_load": {
+    "planner_after_load": {
+      "gpu_index": 0,
+      "gpu_device_name": "NVIDIA GeForce RTX 5090",
+      "gpu_total_memory_mib": 32579.75,
+      "cuda_memory_allocated_mib": 5473.1665,
+      "cuda_memory_reserved_mib": 6912.0
+    },
+    "st_after_load": {
+      "gpu_index": 0,
+      "gpu_device_name": "NVIDIA GeForce RTX 5090",
+      "gpu_total_memory_mib": 32579.75,
+      "cuda_memory_allocated_mib": 11428.3447,
+      "cuda_memory_reserved_mib": 13322.0
+    }
+  },
+  "total_elapsed_wall_seconds": 1081.010604
+}

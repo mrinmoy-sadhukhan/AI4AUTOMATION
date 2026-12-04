@@ -1,0 +1,34 @@
+--- test_0004.rust.initial
++++ test_0004.rust.final
+@@ -22,16 +22,19 @@
+         let bottle_present = io.read_discrete_input("%IX3.2")?;
+         let level_sensor = io.read_discrete_input("%IX3.3")?;
+ 
+-        // Update R_TRIG for detecting rising edge of Start_Button
++        // Detect rising edge of Start_Button
+         let fill_cycle_start = self.r_trig0.update(start_button);
++
++        // Set Fill_Cycle to TRUE when the rising edge is detected
++        let mut fill_cycle = fill_cycle_start;
+ 
+         // Reset Fill_Cycle and CTU0 when Stop_Button is pressed
+         if stop_button {
+-            self.fill_cycle = false;
++            fill_cycle = false;
+             self.ctu0.reset();
+         } else {
+             // Update CTU based on bottle presence and level sensor
+-            self.ctu0.update(bottle_present && !level_sensor, false);
++            self.ctu0.update(bottle_present && !level_sensor, false, 0);
+         }
+ 
+         // Determine Fill_Valve state
+@@ -39,7 +42,7 @@
+ 
+         // Write outputs
+         io.write_coil("%QX3.0", self.fill_valve)?;
+-        io.write_holding_register("%QW33", self.bottle_count)?;
++        io.write_holding_register("%QW33", self.ctu0.current() as i16)?;
+ 
+         // Update internal state
+         self.start_button = start_button;

@@ -1,0 +1,50 @@
+--- test_0030.rust.initial
++++ test_0030.rust.final
+@@ -31,29 +31,29 @@
+ 
+         // Update CTU for total box counter
+         let cu_total = self.start_button && !self.stop_button;
+-        let cv_total = self.rpm_set;
+-        let q_total = self.ctu_total.update(cu_total, cv_total, _dt);
++        let cv_total = self.rpm_set as u32;
++        let q_total = self.ctu_total.update(cu_total, false, cv_total);
+         self.conveyor_run = if q_total { 1 } else { 0 };
+-        self.digital_display = cv_total;
+-        self.start_light = q_total != 0;
++        self.digital_display = cv_total as i16;
++        self.start_light = q_total;
+ 
+         // Update CTU for blue box counter
+         let cu_blue = self.vision_sensor > 0;
+         let cv_blue = 1;
+-        let q_blue = self.ctu_blue.update(cu_blue, cv_blue, _dt);
+-        self.blue_box_counter = q_blue;
++        let q_blue = self.ctu_blue.update(cu_blue, false, cv_blue);
++        self.blue_box_counter = q_blue as i16;
+ 
+         // Update CTU for grey box counter
+         let cu_grey = self.vision_sensor > 0;
+         let cv_grey = 1;
+-        let q_grey = self.ctu_grey.update(cu_grey, cv_grey, _dt);
+-        self.grey_box_counter = q_grey;
++        let q_grey = self.ctu_grey.update(cu_grey, false, cv_grey);
++        self.grey_box_counter = q_grey as i16;
+ 
+         // Update CTU for green box counter
+         let cu_green = self.vision_sensor > 0;
+         let cv_green = 1;
+-        let q_green = self.ctu_green.update(cu_green, cv_green, _dt);
+-        self.green_box_counter = q_green;
++        let q_green = self.ctu_green.update(cu_green, false, cv_green);
++        self.green_box_counter = q_green as i16;
+ 
+         // Calculate display box counter
+         self.display_box_counter = self.blue_box_counter + self.grey_box_counter + self.green_box_counter;
+@@ -61,6 +61,7 @@
+         // Write outputs
+         io.write_holding_register("%QW30", self.conveyor_run)?;
+         io.write_coil("%QX0.0", self.start_light)?;
++        io.write_holding_register("%QW31", self.digital_display)?;
+         io.write_holding_register("%QW32", self.display_box_counter)?;
+         io.write_holding_register("%QW33", self.blue_box_counter)?;
+         io.write_holding_register("%QW34", self.grey_box_counter)?;

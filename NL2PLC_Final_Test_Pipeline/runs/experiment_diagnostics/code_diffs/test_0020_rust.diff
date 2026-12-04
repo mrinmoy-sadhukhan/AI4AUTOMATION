@@ -1,0 +1,34 @@
+--- test_0020.rust.initial
++++ test_0020.rust.final
+@@ -14,7 +14,8 @@
+     pub fn scan<I: PlcIo>(&mut self, io: &mut I, dt: Duration) -> PlcResult<()> {
+         // Detect rising edge of Start_Cycle
+         let start_cycle = io.read_discrete_input("%IX18.0")?;
+-        let start_cycle_rising = self.start_cycle_rising_edge.update(start_cycle);
++        let part_present = io.read_discrete_input("%IX18.1")?;
++        let start_cycle_rising = self.start_cycle_rising_edge.update(start_cycle && part_present);
+ 
+         if start_cycle_rising {
+             // Activate Cylinder_Extend timer
+@@ -26,7 +27,11 @@
+             io.write_coil("%QX18.0", false)?;
+         }
+ 
+-        if cylinder_extend_done {
++        // Read current states of gripper and cylinder
++        let gripper_extended = io.read_discrete_input("%IX18.2")?;
++        let gripper_retracted = io.read_discrete_input("%IX18.3")?;
++
++        if !gripper_extended {
+             // Activate Gripper_Close timer
+             let gripper_close_done = self.gripper_close_timer.update(false, Duration::from_millis(500), dt);
+             io.write_coil("%QX18.1", true)?;
+@@ -36,7 +41,7 @@
+             io.write_coil("%QX18.1", false)?;
+         }
+ 
+-        if gripper_close_done {
++        if !gripper_retracted {
+             // Activate Cylinder_Retract timer
+             let cylinder_retract_done = self.cylinder_retract_timer.update(false, Duration::from_millis(500), dt);
+             io.write_coil("%QX18.0", false)?;

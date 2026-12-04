@@ -1,0 +1,28 @@
+--- test_0023.rust.initial
++++ test_0023.rust.final
+@@ -26,6 +26,8 @@
+         // Set Valve_A based on Start_Button rising edge
+         if start_rising_edge {
+             self.valve_a = true;
++        } else {
++            self.valve_a = false;
+         }
+ 
+         // Reset CTU0 if Stop_Button is asserted
+@@ -34,8 +36,14 @@
+         // Count Flow_A_Pulse with CTU0
+         let ctu_output = self.ctu0.update(flow_a_pulse, ctu_reset, 4);
+ 
+-        // Set Valve_B based on CTU0 output
+-        self.valve_b = ctu_output > 0;
++        // Determine if Valve_B should be pulsed
++        let mut valve_b_pulsed = false;
++        if ctu_output == 1 || ctu_output == 5 || ctu_output == 9 {
++            valve_b_pulsed = true;
++        }
++
++        // Set Valve_B based on calculated pulsing
++        self.valve_b = valve_b_pulsed;
+ 
+         // Write outputs
+         io.write_coil("%QX21.0", self.valve_a)?;

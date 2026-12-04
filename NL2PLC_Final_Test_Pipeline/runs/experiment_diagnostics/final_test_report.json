@@ -1,0 +1,19 @@
+{
+  "test_workbook": "C:\\Users\\Mrinmoy\\Desktop\\NL2PLC_Unsloth_SFT_Qwen25Coder7B\\NL2PLC_Final_Test_Pipeline\\data\\Test-Dataset-AI4Industrial-Automation.xlsx",
+  "sheet": "PLC Scenarios",
+  "examples": 30,
+  "st_nonempty_count": 30,
+  "st_valid_count": 30,
+  "rust_nonempty_count": 30,
+  "rust_valid_count": 28,
+  "required_result_count": 30,
+  "all_results_populated": true,
+  "missing_st_ids": [],
+  "invalid_st_ids": [],
+  "missing_rust_ids": [],
+  "invalid_rust_ids": [
+    "test_0023",
+    "test_0024"
+  ],
+  "ready_to_submit": false
+}

@@ -1,0 +1,384 @@
+id,attempt_number,kind,rust_valid,rust_structure_passed,address_passed,runtime_io_passed,static_passed,cargo_available,cargo_passed_when_available,cargo_returncode,cargo_invoked,structure_validation_seconds,address_validation_seconds,io_contract_validation_seconds,cargo_validation_seconds,cargo_process_seconds,cargo_workspace_preparation_seconds,generation_seconds,validation_seconds,error_count,compiler_diagnostics_excerpt
+test_0001,0,initial,True,True,True,True,True,True,True,0,True,0.000412,2.1e-05,0.00085,1.412398,1.36381,0.03158,22.515105,1.413704,0,
+test_0002,0,initial,True,True,True,True,True,True,True,0,True,6.6e-05,1.6e-05,0.000556,0.247454,0.235457,0.004175,8.385572,0.248117,0,
+test_0003,0,initial,True,True,True,True,True,True,True,0,True,0.000148,3.1e-05,0.001784,0.253719,0.241376,0.004706,13.185243,0.255713,0,
+test_0004,0,initial,False,True,True,True,True,True,False,101,True,9.2e-05,2.2e-05,0.00115,0.207757,0.194699,0.005484,12.303081,0.209048,1,"error[E0609]: no field `fill_cycle` on type `&mut Program`
+  --> src\program.rs:30:18
+   |
+30 |             self.fill_cycle = false;
+   |                  ^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `start_button`, `stop_button`, `bottle_present`, `level_sensor`, `fill_valve` ... and 3 others
+
+error[E0061]: this method takes 3 arguments but 2 arguments were supplied
+   --> src\program.rs:34:23
+    |
+ 34 |             self.ctu0.update(bottle_present && !level_sensor, false);
+    |                       ^^^^^^---------------------------------------- argument #3 of type `u32` is missing
+    |
+note: method defined here
+   --> src\function_blocks.rs:121:12
+    |
+121 |     pub fn update(&mut self, count: bool, reset: bool, preset: u32) -> bool {
+    |            ^^^^^^                                      -----------
+help: provide the argument
+    |
+ 34 |             self.ctu0.update(bottle_present && !level_sensor, false, /* u32 */);
+    |                                 "
+test_0004,1,repair,False,True,True,True,True,True,False,101,True,0.000164,2.9e-05,0.000652,0.180485,0.169259,0.004897,13.87733,0.181352,1,"error[E0061]: this method takes 3 arguments but 2 arguments were supplied
+   --> src\program.rs:37:23
+    |
+ 37 |             self.ctu0.update(bottle_present && !level_sensor, false);
+    |                       ^^^^^^---------------------------------------- argument #3 of type `u32` is missing
+    |
+note: method defined here
+   --> src\function_blocks.rs:121:12
+    |
+121 |     pub fn update(&mut self, count: bool, reset: bool, preset: u32) -> bool {
+    |            ^^^^^^                                      -----------
+help: provide the argument
+    |
+ 37 |             self.ctu0.update(bottle_present && !level_sensor, false, /* u32 */);
+    |                                                                    +++++++++++
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `nl2plc_runtime` (lib) due to 1 previous error"
+test_0004,2,repair,True,True,True,True,True,True,True,0,True,0.0001,2.1e-05,0.000435,0.250882,0.238153,0.004256,13.900155,0.251464,0,
+test_0005,0,initial,False,True,False,False,False,True,False,,False,7.2e-05,2.4e-05,0.000856,,,,7.991128,0.004174,3,cargo check skipped because static validation failed
+test_0005,1,repair,True,True,True,True,True,True,True,0,True,7e-05,2.2e-05,0.000245,0.250626,0.236602,0.004979,8.765067,0.250987,0,
+test_0006,0,initial,True,True,True,True,True,True,True,0,True,5.5e-05,2.2e-05,0.000959,0.256915,0.244125,0.00418,6.6003,0.257973,0,
+test_0007,0,initial,True,True,True,True,True,True,True,0,True,6.9e-05,2.2e-05,0.001189,0.259708,0.246322,0.004733,8.779825,0.261009,0,
+test_0008,0,initial,True,True,True,True,True,True,True,0,True,0.00011,2.4e-05,0.001631,0.247078,0.234681,0.004477,16.219798,0.248863,0,
+test_0009,0,initial,True,True,True,True,True,True,True,0,True,7.8e-05,2.4e-05,0.001246,0.246058,0.232939,0.004519,9.63167,0.247428,0,
+test_0010,0,initial,True,True,True,True,True,True,True,0,True,9e-05,2.2e-05,0.001154,0.239058,0.223038,0.004341,11.478105,0.240349,0,
+test_0011,0,initial,False,True,True,True,True,True,False,101,True,8.3e-05,1.7e-05,0.000603,0.187512,0.177185,0.003999,10.025663,0.188235,1,"error[E0061]: this method takes 3 arguments but 2 arguments were supplied
+  --> src\program.rs:27:40
+   |
+27 |         let pulse_timer_done = self.tp.update(true, Duration::from_secs(1));
+   |                                        ^^^^^^------------------------------ argument #3 of type `Duration` is missing
+   |
+note: method defined here
+  --> src\function_blocks.rs:93:12
+   |
+93 |     pub fn update(&mut self, input: bool, preset: Duration, dt: Duration) -> bool {
+   |            ^^^^^^                                           ------------
+help: provide the argument
+   |
+27 |         let pulse_timer_done = self.tp.update(true, Duration::from_secs(1), /* Duration */);
+   |                                                                           ++++++++++++++++
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `nl2plc_runtime` (lib) due to 1 previous error"
+test_0011,1,repair,True,True,True,True,True,True,True,0,True,8.4e-05,1.6e-05,0.000194,0.247371,0.235473,0.004112,10.827798,0.247686,0,
+test_0012,0,initial,True,True,True,True,True,True,True,0,True,8.1e-05,1.8e-05,0.000739,0.264764,0.250709,0.004332,10.384312,0.265628,0,
+test_0013,0,initial,True,True,True,True,True,True,True,0,True,5.9e-05,1.7e-05,0.000533,0.248557,0.235928,0.004257,6.1975,0.249186,0,
+test_0014,0,initial,True,True,True,True,True,True,True,0,True,7.9e-05,2e-05,0.000833,0.246484,0.233327,0.004595,5.600839,0.247438,0,
+test_0015,0,initial,True,True,True,True,True,True,True,0,True,0.000119,1.9e-05,0.000656,0.250707,0.237647,0.004382,9.529408,0.251523,0,
+test_0016,0,initial,True,True,True,True,True,True,True,0,True,5.5e-05,1.5e-05,0.000368,0.252641,0.239532,0.004469,6.107636,0.253098,0,
+test_0017,0,initial,True,True,True,True,True,True,True,0,True,5.8e-05,1.8e-05,0.000537,0.246053,0.233892,0.004371,7.325516,0.246686,0,
+test_0018,0,initial,True,True,True,True,True,True,True,0,True,8.2e-05,1.7e-05,0.000606,0.253465,0.239847,0.004365,10.305901,0.254195,0,
+test_0019,0,initial,True,True,True,True,True,True,True,0,True,6.2e-05,2.4e-05,0.001011,0.249603,0.233994,0.004969,8.807737,0.250726,0,
+test_0020,0,initial,False,True,False,False,False,True,False,,False,0.000108,2.3e-05,0.001282,,,,15.741478,0.004618,5,cargo check skipped because static validation failed
+test_0020,1,repair,False,True,False,False,False,True,False,,False,0.000108,2.3e-05,0.000506,,,,16.370877,0.00374,4,cargo check skipped because static validation failed
+test_0020,2,repair,False,True,False,False,False,True,False,,False,0.000112,2.3e-05,0.000518,,,,16.800609,0.004351,4,cargo check skipped because static validation failed
+test_0020,3,repair,True,True,True,True,True,True,True,0,True,0.000122,2.4e-05,0.000603,0.250747,0.238263,0.004344,18.464172,0.251517,0,
+test_0021,0,initial,True,True,True,True,True,True,True,0,True,6.9e-05,2e-05,0.000875,0.244156,0.230833,0.004244,8.623136,0.245145,0,
+test_0022,0,initial,True,True,True,True,True,True,True,0,True,9.8e-05,2.2e-05,0.001178,0.248868,0.236543,0.004065,13.538969,0.250192,0,
+test_0023,0,initial,False,True,True,True,True,True,False,101,True,0.000106,2.1e-05,0.001174,0.209536,0.196777,0.005107,12.222699,0.210862,1,"error[E0308]: mismatched types
+  --> src\program.rs:38:37
+   |
+38 |         self.valve_b = ctu_output > 0;
+   |                        ----------   ^ expected `bool`, found integer
+   |                        |
+   |                        expected because this is `bool`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `nl2plc_runtime` (lib) due to 1 previous error"
+test_0023,1,repair,False,True,True,True,True,True,False,101,True,9.4e-05,2e-05,0.000421,0.181349,0.171326,0.004057,13.252316,0.181907,1,"error[E0308]: mismatched types
+  --> src\program.rs:40:26
+   |
+40 |         if ctu_output >= 3 {
+   |            ----------    ^ expected `bool`, found integer
+   |            |
+   |            expected because this is `bool`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `nl2plc_runtime` (lib) due to 1 previous error"
+test_0023,2,repair,False,True,True,True,True,True,False,101,True,0.000106,2e-05,0.000385,0.179656,0.169047,0.00444,15.493057,0.180186,1,"error[E0308]: mismatched types
+  --> src\program.rs:41:25
+   |
+41 |         if ctu_output > 0 {
+   |            ----------   ^ expected `bool`, found integer
+   |            |
+   |            expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:44:25
+   |
+44 |         if ctu_output > 3 {
+   |            ----------   ^ expected `bool`, found integer
+   |            |
+   |            expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:47:25
+   |
+47 |         if ctu_output > 7 {
+   |            ----------   ^ expected `bool`, found integer
+   |            |
+   |            expected because this is `bool`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `nl2plc_runtime` (lib) due to 3 previous errors"
+test_0023,3,repair,False,True,True,True,True,True,False,101,True,0.000102,1.9e-05,0.000389,0.186073,0.175409,0.004214,15.902579,0.186604,1,"error[E0308]: mismatched types
+  --> src\program.rs:41:26
+   |
+41 |         if ctu_output >= 1 && ctu_output < 4 {
+   |            ----------    ^ expected `bool`, found integer
+   |            |
+   |            expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:41:44
+   |
+41 |         if ctu_output >= 1 && ctu_output < 4 {
+   |                               ----------   ^ expected `bool`, found integer
+   |                               |
+   |                               expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:43:33
+   |
+43 |         } else if ctu_output >= 4 && ctu_output < 8 {
+   |                   ----------    ^ expected `bool`, found integer
+   |                   |
+   |                   expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:43:51
+   |
+43 |         } else if ctu_output >= 4 && ctu_output < 8 {
+   |                                      ----------   ^ ex"
+test_0023,4,repair,False,True,True,True,True,True,False,101,True,0.000105,2e-05,0.000363,0.192433,0.181723,0.004289,14.869124,0.192942,1,"error[E0308]: mismatched types
+  --> src\program.rs:41:26
+   |
+41 |         if ctu_output == 1 || ctu_output == 5 || ctu_output == 9 {
+   |            ----------    ^ expected `bool`, found integer
+   |            |
+   |            expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:41:45
+   |
+41 |         if ctu_output == 1 || ctu_output == 5 || ctu_output == 9 {
+   |                               ----------    ^ expected `bool`, found integer
+   |                               |
+   |                               expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:41:64
+   |
+41 |         if ctu_output == 1 || ctu_output == 5 || ctu_output == 9 {
+   |                                                  ----------    ^ expected `bool`, found integer
+   |                                                  |
+   |                                                  expected because this is `bool`
+
+For more information about this er"
+test_0024,0,initial,False,True,True,True,True,True,False,101,True,9.2e-05,2.1e-05,0.001164,0.185153,0.174536,0.004169,13.923946,0.186452,1,"error[E0308]: mismatched types
+  --> src\program.rs:37:39
+   |
+37 |         self.lamp1 = counter_value == 0 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.lamp2 = counter_value == 1 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:39:39
+   |
+39 |         self.lamp3 = counter_value == 2 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:40:39
+   |
+40 |         self.lamp4 = counter_value == 3 && pulse_t"
+test_0024,1,repair,False,True,True,True,True,True,False,101,True,0.000138,3e-05,0.000673,0.171498,0.160901,0.004433,14.490169,0.172363,1,"error[E0308]: mismatched types
+  --> src\program.rs:37:39
+   |
+37 |         self.lamp1 = counter_value == 0 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.lamp2 = counter_value == 1 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:39:39
+   |
+39 |         self.lamp3 = counter_value == 2 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:40:39
+   |
+40 |         self.lamp4 = counter_value == 3 && pulse_t"
+test_0024,2,repair,False,True,True,True,True,True,False,101,True,9.4e-05,2.1e-05,0.000431,0.171018,0.160351,0.004404,14.015823,0.171584,1,"error[E0308]: mismatched types
+  --> src\program.rs:37:39
+   |
+37 |         self.lamp1 = counter_value == 0 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.lamp2 = counter_value == 1 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:39:39
+   |
+39 |         self.lamp3 = counter_value == 2 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:40:39
+   |
+40 |         self.lamp4 = counter_value == 3 && pulse_t"
+test_0024,3,repair,False,True,True,True,True,True,False,101,True,9.3e-05,2.3e-05,0.000431,0.173532,0.162071,0.005025,14.107644,0.1741,1,"error[E0308]: mismatched types
+  --> src\program.rs:37:39
+   |
+37 |         self.lamp1 = counter_value == 0 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.lamp2 = counter_value == 1 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:39:39
+   |
+39 |         self.lamp3 = counter_value == 2 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:40:39
+   |
+40 |         self.lamp4 = counter_value == 3 && pulse_t"
+test_0024,4,repair,False,True,True,True,True,True,False,101,True,9.3e-05,2e-05,0.000423,0.171221,0.160921,0.004113,14.214788,0.17178,1,"error[E0308]: mismatched types
+  --> src\program.rs:37:39
+   |
+37 |         self.lamp1 = counter_value == 0 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.lamp2 = counter_value == 1 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:39:39
+   |
+39 |         self.lamp3 = counter_value == 2 && pulse_timer_output;
+   |                      -------------    ^ expected `bool`, found integer
+   |                      |
+   |                      expected because this is `bool`
+
+error[E0308]: mismatched types
+  --> src\program.rs:40:39
+   |
+40 |         self.lamp4 = counter_value == 3 && pulse_t"
+test_0025,0,initial,True,True,True,True,True,True,True,0,True,8.1e-05,2.4e-05,0.000717,0.24995,0.237073,0.004338,6.510673,0.250793,0,
+test_0026,0,initial,True,True,True,True,True,True,True,0,True,4.4e-05,1.5e-05,0.000516,0.251241,0.238794,0.004094,4.62622,0.251837,0,
+test_0027,0,initial,False,True,True,True,True,True,False,101,True,5.2e-05,2e-05,0.000466,0.177392,0.167403,0.003957,5.997447,0.177958,1,"error[E0308]: mismatched types
+  --> src\program.rs:16:44
+   |
+16 |         io.write_holding_register(""%QW30"", conveyor_run)?;
+   |            ----------------------          ^^^^^^^^^^^^ expected `i16`, found `bool`
+   |            |
+   |            arguments to this method are incorrect
+   |
+note: method defined here
+  --> src\plc_io.rs:31:8
+   |
+31 |     fn write_holding_register(&mut self, address: &str, value: i16)
+   |        ^^^^^^^^^^^^^^^^^^^^^^                           -----
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `nl2plc_runtime` (lib) due to 1 previous error"
+test_0027,1,repair,True,True,True,True,True,True,True,0,True,5.2e-05,1.9e-05,0.000175,0.252015,0.239251,0.0042,5.824656,0.252288,0,
+test_0028,0,initial,True,True,True,True,True,True,True,0,True,5.8e-05,1.9e-05,0.000726,0.241148,0.229485,0.004046,7.522461,0.241974,0,
+test_0029,0,initial,False,True,False,False,False,True,False,,False,0.000417,2.4e-05,0.001216,,,,10.332813,0.004773,3,cargo check skipped because static validation failed
+test_0029,1,repair,True,True,True,True,True,True,True,0,True,8.2e-05,2.3e-05,0.000469,0.295179,0.278547,0.00401,11.29151,0.295781,0,
+test_0030,0,initial,False,True,False,False,False,True,False,,False,0.00022,4.4e-05,0.00218,,,,24.351837,0.006502,3,cargo check skipped because static validation failed
+test_0030,1,repair,False,True,True,True,True,True,False,101,True,0.000137,2.9e-05,0.001151,0.201814,0.190052,0.00542,25.390001,0.203153,1,"error[E0308]: arguments to this method are incorrect
+   --> src\program.rs:35:38
+    |
+ 35 |         let q_total = self.ctu_total.update(cu_total, cv_total, _dt);
+    |                                      ^^^^^^           --------  --- expected `u32`, found `Duration`
+    |                                                       |
+    |                                                       expected `bool`, found `i16`
+    |
+note: method defined here
+   --> src\function_blocks.rs:121:12
+    |
+121 |     pub fn update(&mut self, count: bool, reset: bool, preset: u32) -> bool {
+    |            ^^^^^^                         -----------  -----------
+
+error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.start_light = q_total != 0;
+   |                            -------    ^ expected `bool`, found integer
+   |                            |
+   |                            expected because this is `bool`
+
+error[E0308]: arguments to this method are incorrect
+   --> sr"
+test_0030,2,repair,False,True,True,True,True,True,False,101,True,0.000137,2.9e-05,0.001712,0.212424,0.199848,0.004713,26.16831,0.21433,1,"error[E0308]: mismatched types
+  --> src\program.rs:38:39
+   |
+38 |         self.start_light = q_total != 0;
+   |                            -------    ^ expected `bool`, found integer
+   |                            |
+   |                            expected because this is `bool`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `nl2plc_runtime` (lib) due to 1 previous error"
+test_0030,3,repair,True,True,True,True,True,True,True,0,True,0.00022,4.4e-05,0.001624,0.261831,0.249244,0.004416,25.351724,0.263747,0,

@@ -1,0 +1,11 @@
+--- test_0027.rust.initial
++++ test_0027.rust.final
+@@ -13,7 +13,7 @@
+         let stop_button = io.read_discrete_input("%IX0.1")?;
+ 
+         let conveyor_run = !stop_button && start_button;
+-        io.write_holding_register("%QW30", conveyor_run)?;
++        io.write_holding_register("%QW30", conveyor_run as i16)?;
+ 
+         let start_light = conveyor_run;
+         io.write_coil("%QX0.0", start_light)?;

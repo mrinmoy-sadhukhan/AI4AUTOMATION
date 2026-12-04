@@ -1,0 +1,9 @@
+stage,attempt_kind,category,classification_source,count
+planner,initial,plan_validation,explicit,13
+planner,repair,plan_validation,explicit,13
+rust,initial,address_contract,explicit,4
+rust,initial,compilation,explicit,9
+rust,initial,runtime_api,explicit,6
+rust,repair,address_contract,explicit,2
+rust,repair,compilation,explicit,13
+rust,repair,runtime_api,explicit,4

@@ -1,0 +1,19 @@
+--- test_0005.rust.initial
++++ test_0005.rust.final
+@@ -11,6 +11,7 @@
+     pub fn scan<I: PlcIo>(&mut self, io: &mut I, dt: Duration) -> PlcResult<()> {
+         let low_level_sensor = io.read_discrete_input("%IX4.0")?;
+         let high_level_sensor = io.read_discrete_input("%IX4.1")?;
++        let auto_mode = io.read_discrete_input("%IX4.2")?;
+ 
+         // Evaluate the condition: Low_Level_Sensor AND NOT High_Level_Sensor
+         let run_motor = low_level_sensor && !high_level_sensor;
+@@ -22,7 +23,7 @@
+         let timer_output = self.start_delay.update(high_level_sensor, Duration::from_secs(10), dt);
+ 
+         // If the timer the required block completes (after 10 seconds), set High_Alarm to TRUE
+-        io.write_coil("%QX4.1", timer_output)?;
++        io.write_coil("%QX4.1", timer_output && auto_mode)?;
+ 
+         Ok(())
+     }
