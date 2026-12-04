@@ -555,20 +555,21 @@ python NL2PLC_Final_Test_Pipeline/run_final_test_instrumented.py --planner-adapt
 ```
 the above code will create the summary for each task performance. It will create
 
-analysis_summary.json -> Overall timing, throughput, memory summary
-analysis_per_task.csv ->	Task-level inference timing
-analysis_attempts.csv ->	Tokens/sec and CUDA memory allocation
-analysis_rust_validator_attempts.csv ->	Individual Rust validation times
-analysis_rust_first_vs_final.csv ->	Code repair effectiveness
-analysis_error_taxonomy.csv	-> Error classification
-runner_stage_events.jsonl ->	GPU utilization and device VRAM
-analysis_code_versions.jsonl ->	Initial and repaired code
-FINAL_SUBMISSION.xlsx ->	Submission workbook, if all outputs pass
+|analysis_summary.json -> |Overall timing, throughput, memory summary|
+|analysis_per_task.csv ->	|Task-level inference timing|
+|analysis_attempts.csv ->	|Tokens/sec and CUDA memory allocation|
+|analysis_rust_validator_attempts.csv ->	|Individual Rust validation times|
+|analysis_rust_first_vs_final.csv ->	|Code repair effectiveness|
+|analysis_error_taxonomy.csv	-> |Error classification|
+|runner_stage_events.jsonl ->	|GPU utilization and device VRAM|
+|analysis_code_versions.jsonl ->|	Initial and repaired code|
+|FINAL_SUBMISSION.xlsx ->	|Submission workbook, if all outputs pass|
 
 The strict pipeline guarantees that a result workbook is written only when
 all 30 `ST-CODE` cells and all 30 `RUST-CODE` cells are populated. Validation
 status is tracked separately from population status.
 
+From this script "final_test_pipeline.py" the below result will get
 ## Step 11: Understand the final output files
 
 All final files are written under:
