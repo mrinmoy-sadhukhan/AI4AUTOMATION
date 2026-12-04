@@ -40,19 +40,48 @@ flowchart TD
 
 During final inference, each test task follows this sequence:
 
-```text
-TASK
-  -> Planner LoRA
-  -> plan validation
-       -> if invalid: repair the plan and validate again
-  -> ST Coder LoRA
-  -> ST address and structure validation
-       -> if invalid: regenerate/repair the ST code
-  -> Rust Coder LoRA
-  -> Rust address, I/O API, structure, and Cargo validation
-       -> if invalid: repair the Rust code
-  -> write ST-CODE and RUST-CODE to the original Excel row
+```mermaid
+flowchart TD
+    X["Natural-language task"] --> N["Normalize addresses and extract contracts"]
+    N --> P["Planner LoRA"]
+    P --> VP{"Plan checks pass?"}
+    VP -- "Yes" --> PV["Validated plan"]
+    VP -- "No: budget remains" --> PF["Plan and validator diagnostics"]
+    PF --> P
+    VP -- "Budget exhausted" --> FB["Deterministic fallback plan"]
+    FB --> S["ST LoRA"]
+    PV --> S
+    N --> S
+    S --> VS{"ST address and structure checks pass?"}
+    VS -- "No: budget remains" --> SF["ST candidate and diagnostics"]
+    SF --> S
+    VS -- "Yes" --> SO["ST output and validation status"]
+    VS -- "Budget exhausted: retain status" --> SO
+    SO --> R["Rust LoRA"]
+    PV --> R
+    FB --> R
+    N --> R
+    R --> VR{"Contracts, API, structure and Cargo pass?"}
+    VR -- "No: budget remains" --> RF["Rust candidate and diagnostics"]
+    RF --> R
+    VR -- "Yes" --> O["Write outputs and validation report"]
+    VR -- "Budget exhausted: retain status" --> O
+    SO --> O
+    O --> D{"All rows populated and checks passed?"}
+    D -- "Yes" --> OK["Validated submission workbook"]
+    D -- "Complete but checks failed" --> REVIEW["Workbook requiring review"]
 ```
+
+All three stages retain the original requirement. Rust additionally receives
+the selected plan and generated ST. The teacher and reviewer are used offline
+for dataset preparation, not as final-inference generation stages. The adapters
+share the same base-model architecture and are loaded sequentially.
+
+The diagram summarizes the documented workflow. Planner fallback is not a
+successful model repair and must be counted separately. Downstream generation
+requires a usable ST candidate; an empty upstream result must be treated as a
+failure rather than replaced with reference code.
+
 
 ## Two different workflows
 
@@ -65,7 +94,7 @@ The project has two clearly separate workflows:
   skip directly to Step 9.
 
 ## Expected project layout
-pls create the directory structure accordingly for reduce errors
+Create the directories shown below before running the commands.
 Run all commands from the project root:
 
 ```text
@@ -520,11 +549,27 @@ python NL2PLC_Final_Test_Pipeline\final_test_pipeline.py ^
   --repair-temperature 0.20 ^
   --strict-exit
 ```
+or,
+```cmd
+python NL2PLC_Final_Test_Pipeline/run_final_test_instrumented.py --planner-adapter "models\qwen25coder7b_planner_lora\final_adapter" --coder-adapter "models\qwen25coder7b_coder_lora\final_adapter" --rust-adapter "models\qwen25coder7b_rust_lora\final_adapter" --test-xlsx "NL2PLC_Final_Test_Pipeline\data\Test-Dataset-AI4Industrial-Automation.xlsx" --output-dir "NL2PLC_Final_Test_Pipeline\runs\experiment_diagnostics" --plan-repair-attempts 3 --code-retry-attempts 4 --rust-repair-attempts 4 --monitor-gpu --gpu-sample-interval 0.5
+```
+the above code will create the summary for each task performance. It will create
+
+|analysis_summary.json -> |Overall timing, throughput, memory summary|
+|analysis_per_task.csv ->	|Task-level inference timing|
+|analysis_attempts.csv ->	|Tokens/sec and CUDA memory allocation|
+|analysis_rust_validator_attempts.csv ->	|Individual Rust validation times|
+|analysis_rust_first_vs_final.csv ->	|Code repair effectiveness|
+|analysis_error_taxonomy.csv	-> |Error classification|
+|runner_stage_events.jsonl ->	|GPU utilization and device VRAM|
+|analysis_code_versions.jsonl ->|	Initial and repaired code|
+|FINAL_SUBMISSION.xlsx ->	|Submission workbook, if all outputs pass|
 
 The strict pipeline guarantees that a result workbook is written only when
 all 30 `ST-CODE` cells and all 30 `RUST-CODE` cells are populated. Validation
 status is tracked separately from population status.
 
+From this script "final_test_pipeline.py" the below result will get
 ## Step 11: Understand the final output files
 
 All final files are written under:
@@ -652,6 +697,175 @@ To keep validation and hidden-test measurements valid:
 4. Select planner v1 or an optional planner v2 using validation results, not
    released-test results.
 5. Keep the original 30 test-row order in the final workbook.
+
+## Evaluation and supplementary analysis
+
+**Reporting status:** Official scores below are available from the working note.
+The tables define the additional evaluation needed to address the reviews.
+
+### Official competition results
+
+| Target | Our score | Best reported score | Gap |
+|---|---:|---:|---:|
+| Structured Text | 79.31 | 81.78 | 2.47 |
+| Rust | 44.20 | 61.55 | 17.35 |
+
+The official score is 0.25 × cosine similarity + 0.25 × structural match +
+0.50 × program dependence graph similarity. Reference agreement does not prove
+functional correctness. Keep official results separate from internal experiments.
+
+### Ablation experiments
+
+| Configuration | ST score | Rust score | ST validator pass rate | Rust validator pass rate | Mean seconds/task |
+|---|---:|---:|---:|---:|---:|
+| Direct task-to-code generation | 56.47 | 29.50 | Yet to update | Yet to update | Yet to update |
+| Cascade without repair | 67.92 | 36.73 | Yet to update | Yet to update | Yet to update |
+| Full cascade with validator-guided repair | 79.31 | 44.20 | Yet to update | Yet to update | Yet to update |
+
+Used the same examples, base model, scoring implementation, and comparable
+training/decoding settings. 
+
+The 29-example internal split was used for development according to the paper;
+it must not be described as an untouched test set. Report counts alongside
+percentages because the evaluation sets are small. Apply all conditions to the
+same cases and report missing/failed outputs rather than silently dropping them.
+
+### Validation and repair effectiveness
+
+| Stage | Cases | Initial failures | Successful model repairs | Failures after repair | Fallback uses |
+|---|---:|---:|---:|---:|---:|
+| Planner | 30 | 12 | 9 | 3 before fallback | 3 |
+| ST | 30 | 0 | 0 | 0 | N/A |
+| Rust | 30 | 9 | 7 | 2 | N/A |
+
+- Initial failure rate = initially failing cases / evaluated cases.
+- Repair success rate = initially failing cases that pass after regeneration /
+  initially failing cases. Report N/A when there are no initial failures.
+- Residual failure rate = cases still failing after the repair budget /
+  evaluated cases. Count planner failures before fallback separately.
+- Fallback rate = cases using deterministic planner fallback / planner cases.
+- Report mean repair attempts over all cases and over initially failing cases.
+
+Separate address, literal, schema, structural, API, and compilation failures
+where the corresponding validator exists. Report the number of cases checked
+by each validator and allow overlapping error categories. A validator pass is
+not evidence of full behavioral correctness.
+
+### Repair and decoding configuration
+
+The final-inference command documented above specifies:
+
+| Setting | Value |
+|---|---:|
+| Planner repair attempts | 3 |
+| ST retry attempts | 4 |
+| Rust repair attempts | 4 |
+| Repair temperature | 0.20 |
+
+Record initial-generation temperature, sampling enabled/disabled, top-p, top-k,
+maximum new tokens per stage, context limits, stop tokens, random seed, and
+Cargo timeout from the actual run. 
+
+### Hardware and training configuration
+
+The GPU used for this work is an NVIDIA GeForce RTX 5090 Founders Edition.
+The workstation configuration below is based on the author's supplied hardware
+information. Hardware capacity is distinct from measured consumption during a run.
+
+| Hardware | Configuration |
+|---|---|
+| GPU | NVIDIA GeForce RTX 5090 Founders Edition |
+| GPU memory capacity | 32 GB nominal; previously reported by `nvidia-smi` as 32607 MiB |
+| CPU | AMD Ryzen 9 9950X |
+| System RAM capacity | 64 GB |
+| Execution arrangement | Three adapters loaded sequentially |
+
+NVIDIA driver 581.80 and a CUDA compatibility version of 13.0 reported by `nvidia-smi`. 
+The following training settings are documented in the manuscript and commands:
+
+| Setting | Planner | ST coder | Rust coder |
+|---|---|---|---|
+| Base model | Qwen2.5-Coder-7B-Instruct | Qwen2.5-Coder-7B-Instruct | Qwen2.5-Coder-7B-Instruct |
+| Base loading | 4-bit quantization | 4-bit quantization | 4-bit quantization |
+| LoRA rank | 16 | 32 | 32 |
+| LoRA alpha | 32 | 64 | 64 |
+| Learning rate | 1e-4 | 5e-5 | 5e-5 |
+| Maximum training sequence length | 3072 | 4096 | 6144 |
+| Maximum epochs | 3 | 3 | 3 |
+| Per-device training batch size | 1 | 1 | 1 |
+| Gradient accumulation steps | 8 | 8 | 8 |
+| Effective batch size on one GPU | 8 | 8 | 8 |
+| Evaluation batch size | 1 | 1 | 1 |
+| Evaluation/save interval, steps | 20 | 20 | 20 |
+| Early-stopping patience, evaluation intervals | 2 | 2 | 2 |
+
+### Dataset and documented inference settings
+
+| Item | Documented value |
+|---|---|
+| Initial training split | 213 instances |
+| Initial validation split | 31 instances |
+| Internal development holdout | 29 instances |
+| Released competition test set | 30 tasks |
+| Required final outputs | 30 ST programs and 30 Rust programs |
+| ST validation context limit | 4096 tokens in the example command |
+| Rust validation context limit | 8192 tokens in the example command |
+| Rust validation maximum new tokens | 3500 |
+| Rust validation repair attempts | 1 |
+| Rust validation Cargo timeout | 120 seconds |
+| Offline teacher/reviewer context setting | 16384 |
+| Offline plan reviewer temperature | 0.1 |
+
+Split counts precede subsequent supervision filtering and repair-example
+augmentation; they are not final adapter training-record counts. Validation
+command settings above must not be assumed to be final-test defaults. Final
+retry settings are recorded in the preceding repair-configuration table.
+
+### Computational cost and parameter efficiency
+
+| Measurement | Planner | ST | Rust |
+|---|---:|---:|---:|
+| Trainable adapter parameters | 40,370,176 | 80,740,352 | 80,740,352 |
+| Trainable parameters / base parameters, % | 0.5301% | 1.0602% | 1.0602% |
+| Mean initial-generation seconds/task | NA | 7.4489 | 10.492 |
+| Mean validation seconds/task | NA | 0.000157 | 0.375869 |
+| Mean additional repair seconds/task | NA | 0 | 10.4410 |
+| Peak allocated GPU memory, GB | 7.2GB | 11.96GB | 10.14GB |
+|Peak device VRAM|7.5GB|13.70GB|14.13GB|
+|PeaK GPU Utilization|70%|96%|100%|
+| Mean GPU utilization, % | 29% | 38.78% | 38.95% |
+|Stage execution time|650.2s|1082.4s|657.80s|
+
+### Rust intermediate-output diagnostic
+
+Rust training uses verified plans and gold/verified ST intermediates, whereas
+inference uses generated intermediates. Upstream errors may therefore propagate
+into Rust even when local checks pass. The custom runtime also differs from the
+benchmark's RoboPLC/Modbus-oriented reference structure. Teacher-generated Rust
+targets may favor that custom structure. These are hypotheses about the score
+gap until supported by controlled measurements.
+
+| Inputs to the same Rust checkpoint | Rust score | Validator pass rate |
+|---|---:|---:|
+| Verified plan + gold ST | 62.63 | Yet to update |
+| Generated plan + gold ST | 58.34 | Yet to update |
+| Verified plan + generated ST | 56.78 | Yet to update |
+| Generated plan + generated ST | 44.20 | Yet to update |
+
+### Systematic error analysis
+
+| Error category | Cases | Evidence |
+|---|---:|---|
+| Missing, changed, or additional addresses | Yet to update | Contract diagnostics |
+| Rust syntax/type errors | Yet to update | Cargo diagnostics |
+| Incorrect I/O API or runtime structure | Yet to update | Interface/structure checks |
+| Incorrect timing/reset/state/control behavior | Yet to update | Behavioral tests or manual inspection |
+| Upstream errors reflected in Rust | Yet to update | Paired plan/ST/Rust inspection |
+| Structural differences from reference Rust | Yet to update | Reference comparison |
+
+Report overlapping categories explicitly. Compilation cannot establish timing,
+scan-cycle, reset, or safety-priority correctness. Distinguish suspected causes
+from errors confirmed by a test or manual inspection.
 
 ## Quick troubleshooting
 
