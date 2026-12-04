@@ -549,6 +549,21 @@ python NL2PLC_Final_Test_Pipeline\final_test_pipeline.py ^
   --repair-temperature 0.20 ^
   --strict-exit
 ```
+or,
+```cmd
+python NL2PLC_Final_Test_Pipeline/run_final_test_instrumented.py --planner-adapter "models\qwen25coder7b_planner_lora\final_adapter" --coder-adapter "models\qwen25coder7b_coder_lora\final_adapter" --rust-adapter "models\qwen25coder7b_rust_lora\final_adapter" --test-xlsx "NL2PLC_Final_Test_Pipeline\data\Test-Dataset-AI4Industrial-Automation.xlsx" --output-dir "NL2PLC_Final_Test_Pipeline\runs\experiment_diagnostics" --plan-repair-attempts 3 --code-retry-attempts 4 --rust-repair-attempts 4 --monitor-gpu --gpu-sample-interval 0.5
+```
+the above code will create the summary for each task performance. It will create
+
+analysis_summary.json -> Overall timing, throughput, memory summary
+analysis_per_task.csv ->	Task-level inference timing
+analysis_attempts.csv ->	Tokens/sec and CUDA memory allocation
+analysis_rust_validator_attempts.csv ->	Individual Rust validation times
+analysis_rust_first_vs_final.csv ->	Code repair effectiveness
+analysis_error_taxonomy.csv	-> Error classification
+runner_stage_events.jsonl ->	GPU utilization and device VRAM
+analysis_code_versions.jsonl ->	Initial and repaired code
+FINAL_SUBMISSION.xlsx ->	Submission workbook, if all outputs pass
 
 The strict pipeline guarantees that a result workbook is written only when
 all 30 `ST-CODE` cells and all 30 `RUST-CODE` cells are populated. Validation
